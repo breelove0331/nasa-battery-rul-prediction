@@ -57,3 +57,58 @@ Impedance 데이터는 RUL 예측에 유용한가?
 Status:
 
 * To Verify
+# EDA Notes
+
+## Project Goal
+
+Predict RUL (Remaining Useful Life) using NASA Battery Dataset.
+
+---
+
+## EOL Definition
+
+NASA defines EOL as:
+
+Capacity = 70% of initial capacity
+
+Example:
+
+Initial Capacity = 2.0 Ah
+
+EOL Capacity = 1.4 Ah
+
+RUL = EOL Cycle - Current Cycle
+
+---
+
+## Observation 1: Capacity Degradation
+
+Cycle vs Capacity graph shows:
+
+* Capacity decreases as cycle increases.
+* Degradation is not perfectly linear.
+* Several local increases are observed.
+* Capacity fade is the primary indicator used for EOL definition.
+
+---
+
+## Current Hypothesis
+
+Battery degradation may be reflected by:
+
+1. Capacity decrease
+2. Re increase
+3. Rct increase
+4. CV Time increase
+
+These variables may contain information related to battery aging.
+
+---
+
+## Important Note
+
+Capacity decrease, Re increase, and Rct increase may not necessarily have a direct causal relationship.
+
+Instead, they may all be different manifestations of the same underlying degradation process.
+
+This hypothesis needs to be verified through EDA.
