@@ -4,8 +4,7 @@
 
 ### 목적
 
-* Remaining Charge Prediction
-* Remaining Useful Life (RUL) Prediction
+* Remaining Useful Life (RUL) 예측
 
 ---
 
@@ -22,7 +21,7 @@ Battery:
 
 Temperature:
 
-* Room Temperature
+* Room Temperature(24도씨)
 
 ---
 
@@ -83,34 +82,28 @@ B0048 = 2.7V
 
 ## EOL Definition
 
-Rated Capacity:
-
-* 2.0Ah
-
-EOL Capacity:
-
-* 1.4Ah
-
-Capacity Fade:
-
-* 30%
+Capacity Fade: 30%
 
 ---
 
-## Learned Concepts
 
-### Capacity
+# 05_06_07_18
+preprocessing 
+- cycle은 discharge로 결정함. (discharge~charge)
+- impedance가 존재하지 않는 cycle에 대해서 제거함. 
+(Re와 Rct가 열화를 나타내는 현상으로 보았기 때문에,feature 설정 때문임.)
 
-(작성 예정)
+추가 관찰
+Capacity Recovery 현상 존재
+일부 배터리에서 비선형 열화 패턴 관찰
+B0018은 다른 배터리와 다른 impedance-capacity 관계를 보임
+머신러닝 모델이 비선형 패턴을 학습할 가능성 존재
 
-### SOH
 
-(작성 예정)
 
-### RUL
-
-(작성 예정)
-
-### Impedance
-
-(작성 예정)
+| Group           | Temperature | Load Profile            | End Condition        |
+| --------------- | ----------- | ----------------------- | -------------------- |
+| B0005~B0018     | 24°C        | 2A Constant Current     | Capacity 1.4Ah (EOL) |
+| B0025~B0028     | 24°C        | 4A Square Wave          | Capacity 1.4Ah (EOL) |
+| B0029~B0032     | 43°C        | 4A Constant Current     | Capacity 1.4Ah (EOL) |
+| **B0049~B0052** | **4°C**     | **2A Constant Current** | **Software Crash**   |  => dataset에서 제외하기로 결정함. 
