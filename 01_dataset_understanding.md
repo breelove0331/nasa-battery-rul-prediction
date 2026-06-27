@@ -106,4 +106,9 @@ B0018은 다른 배터리와 다른 impedance-capacity 관계를 보임
 | B0005~B0018     | 24°C        | 2A Constant Current     | Capacity 1.4Ah (EOL) |
 | B0025~B0028     | 24°C        | 4A Square Wave          | Capacity 1.4Ah (EOL) |
 | B0029~B0032     | 43°C        | 4A Constant Current     | Capacity 1.4Ah (EOL) |
-| **B0049~B0052** | **4°C**     | **2A Constant Current** | **Software Crash**   |  => dataset에서 제외하기로 결정함. 
+| **B0049~B0052** | **4°C**     | **2A Constant Current** | **Software Crash**   |  => dataset에서 제외하기로 결정함. (용량이 0이다가 충전하면서 갑자기 증가하는 경우가 발생함. )
+
+
+eol_reached=False인 배터리
+→ RUL label이 불명확하므로 RUL 학습에서는 제외
+→ 대신 capacity prediction 또는 external validation에는 사용 가능
