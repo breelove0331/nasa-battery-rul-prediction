@@ -1,627 +1,537 @@
-import numpy as np
+from pathlib import Path
 import pandas as pd
+import numpy as np
 
 
-# =========================
+# ============================================================
 # 0. Settings
-# =========================
+# ============================================================
 
-BASE_DATA_PATH = "battery_discharge_impedance_dataset.csv"
-OUTPUT_PATH = "battery_protocol_map.csv"
-
-
-# =========================
-# 1. Protocol Map
-# =========================
-
-BATTERY_PROTOCOL_ROWS = [
-    # Room temperature / 2A constant-current group
-    {
-        "battery_id": "B0005",
-        "protocol_group": "24C_2A_constant_current",
-        "discharge_method": "constant_current",
-        "documented_temperature": 24,
-        "discharge_current_type": "fixed_2A",
-        "nominal_discharge_current": 2.0,
-        "cutoff_voltage": 2.7,
-        "eol_threshold": 1.4,
-        "analysis_role": "rul_training_candidate",
-        "usable_for_rul": True,
-        "exclude_reason": "",
-    },
-    {
-        "battery_id": "B0006",
-        "protocol_group": "24C_2A_constant_current",
-        "discharge_method": "constant_current",
-        "documented_temperature": 24,
-        "discharge_current_type": "fixed_2A",
-        "nominal_discharge_current": 2.0,
-        "cutoff_voltage": 2.5,
-        "eol_threshold": 1.4,
-        "analysis_role": "rul_training_candidate",
-        "usable_for_rul": True,
-        "exclude_reason": "",
-    },
-    {
-        "battery_id": "B0007",
-        "protocol_group": "24C_2A_constant_current",
-        "discharge_method": "constant_current",
-        "documented_temperature": 24,
-        "discharge_current_type": "fixed_2A",
-        "nominal_discharge_current": 2.0,
-        "cutoff_voltage": 2.2,
-        "eol_threshold": 1.4,
-        "analysis_role": "rul_training_candidate",
-        "usable_for_rul": True,
-        "exclude_reason": "",
-    },
-    {
-        "battery_id": "B0018",
-        "protocol_group": "24C_2A_constant_current",
-        "discharge_method": "constant_current",
-        "documented_temperature": 24,
-        "discharge_current_type": "fixed_2A",
-        "nominal_discharge_current": 2.0,
-        "cutoff_voltage": 2.5,
-        "eol_threshold": 1.4,
-        "analysis_role": "rul_training_candidate",
-        "usable_for_rul": True,
-        "exclude_reason": "",
-    },
-
-    # Square-wave discharge group: EOL undefined
-    {
-        "battery_id": "B0025",
-        "protocol_group": "square_wave_4A_0p05Hz_50pct_duty",
-        "discharge_method": "square_wave",
-        "documented_temperature": np.nan,
-        "discharge_current_type": "pulse_4A_amplitude",
-        "nominal_discharge_current": 4.0,
-        "cutoff_voltage": 2.0,
-        "eol_threshold": np.nan,
-        "analysis_role": "eda_only",
-        "usable_for_rul": False,
-        "exclude_reason": "eol_undefined",
-    },
-    {
-        "battery_id": "B0026",
-        "protocol_group": "square_wave_4A_0p05Hz_50pct_duty",
-        "discharge_method": "square_wave",
-        "documented_temperature": np.nan,
-        "discharge_current_type": "pulse_4A_amplitude",
-        "nominal_discharge_current": 4.0,
-        "cutoff_voltage": 2.2,
-        "eol_threshold": np.nan,
-        "analysis_role": "eda_only",
-        "usable_for_rul": False,
-        "exclude_reason": "eol_undefined",
-    },
-    {
-        "battery_id": "B0027",
-        "protocol_group": "square_wave_4A_0p05Hz_50pct_duty",
-        "discharge_method": "square_wave",
-        "documented_temperature": np.nan,
-        "discharge_current_type": "pulse_4A_amplitude",
-        "nominal_discharge_current": 4.0,
-        "cutoff_voltage": 2.5,
-        "eol_threshold": np.nan,
-        "analysis_role": "eda_only",
-        "usable_for_rul": False,
-        "exclude_reason": "eol_undefined",
-    },
-    {
-        "battery_id": "B0028",
-        "protocol_group": "square_wave_4A_0p05Hz_50pct_duty",
-        "discharge_method": "square_wave",
-        "documented_temperature": np.nan,
-        "discharge_current_type": "pulse_4A_amplitude",
-        "nominal_discharge_current": 4.0,
-        "cutoff_voltage": 2.7,
-        "eol_threshold": np.nan,
-        "analysis_role": "eda_only",
-        "usable_for_rul": False,
-        "exclude_reason": "eol_undefined",
-    },
-
-    # High temperature / 4A group: EOL undefined
-    {
-        "battery_id": "B0029",
-        "protocol_group": "43C_4A_constant_current",
-        "discharge_method": "constant_current",
-        "documented_temperature": 43,
-        "discharge_current_type": "fixed_4A",
-        "nominal_discharge_current": 4.0,
-        "cutoff_voltage": 2.0,
-        "eol_threshold": np.nan,
-        "analysis_role": "eda_only",
-        "usable_for_rul": False,
-        "exclude_reason": "eol_undefined",
-    },
-    {
-        "battery_id": "B0030",
-        "protocol_group": "43C_4A_constant_current",
-        "discharge_method": "constant_current",
-        "documented_temperature": 43,
-        "discharge_current_type": "fixed_4A",
-        "nominal_discharge_current": 4.0,
-        "cutoff_voltage": 2.2,
-        "eol_threshold": np.nan,
-        "analysis_role": "eda_only",
-        "usable_for_rul": False,
-        "exclude_reason": "eol_undefined",
-    },
-    {
-        "battery_id": "B0031",
-        "protocol_group": "43C_4A_constant_current",
-        "discharge_method": "constant_current",
-        "documented_temperature": 43,
-        "discharge_current_type": "fixed_4A",
-        "nominal_discharge_current": 4.0,
-        "cutoff_voltage": 2.5,
-        "eol_threshold": np.nan,
-        "analysis_role": "eda_only",
-        "usable_for_rul": False,
-        "exclude_reason": "eol_undefined",
-    },
-    {
-        "battery_id": "B0032",
-        "protocol_group": "43C_4A_constant_current",
-        "discharge_method": "constant_current",
-        "documented_temperature": 43,
-        "discharge_current_type": "fixed_4A",
-        "nominal_discharge_current": 4.0,
-        "cutoff_voltage": 2.7,
-        "eol_threshold": np.nan,
-        "analysis_role": "eda_only",
-        "usable_for_rul": False,
-        "exclude_reason": "eol_undefined",
-    },
-
-    # Room temperature / 4A and 2A group, EOL 1.6Ah
-    {
-        "battery_id": "B0033",
-        "protocol_group": "24C_4A_constant_current",
-        "discharge_method": "constant_current",
-        "documented_temperature": 24,
-        "discharge_current_type": "fixed_4A",
-        "nominal_discharge_current": 4.0,
-        "cutoff_voltage": 2.0,
-        "eol_threshold": 1.6,
-        "analysis_role": "eda_only",
-        "usable_for_rul": False,
-        "exclude_reason": "unstable_capacity_under_4A_protocol",
-    },
-    {
-        "battery_id": "B0034",
-        "protocol_group": "24C_4A_constant_current",
-        "discharge_method": "constant_current",
-        "documented_temperature": 24,
-        "discharge_current_type": "fixed_4A",
-        "nominal_discharge_current": 4.0,
-        "cutoff_voltage": 2.2,
-        "eol_threshold": 1.6,
-        "analysis_role": "eda_only",
-        "usable_for_rul": False,
-        "exclude_reason": "unstable_capacity_under_4A_protocol",
-    },
-    {
-        "battery_id": "B0036",
-        "protocol_group": "24C_2A_constant_current",
-        "discharge_method": "constant_current",
-        "documented_temperature": 24,
-        "discharge_current_type": "fixed_2A",
-        "nominal_discharge_current": 2.0,
-        "cutoff_voltage": 2.7,
-        "eol_threshold": 1.6,
-        "analysis_role": "rul_training_candidate",
-        "usable_for_rul": True,
-        "exclude_reason": "",
-    },
-
-    # Mixed temperature/current group, EOL 1.6Ah
-    {
-        "battery_id": "B0038",
-        "protocol_group": "mixed_24C_44C_1A_2A_4A",
-        "discharge_method": "mixed_constant_current",
-        "documented_temperature": np.nan,
-        "discharge_current_type": "mixed_1A_2A_4A",
-        "nominal_discharge_current": np.nan,
-        "cutoff_voltage": 2.2,
-        "eol_threshold": 1.6,
-        "analysis_role": "advanced_modeling_or_eda",
-        "usable_for_rul": False,
-        "exclude_reason": "mixed_temperature_and_current_protocol",
-    },
-    {
-        "battery_id": "B0039",
-        "protocol_group": "mixed_24C_44C_1A_2A_4A",
-        "discharge_method": "mixed_constant_current",
-        "documented_temperature": np.nan,
-        "discharge_current_type": "mixed_1A_2A_4A",
-        "nominal_discharge_current": np.nan,
-        "cutoff_voltage": 2.5,
-        "eol_threshold": 1.6,
-        "analysis_role": "advanced_modeling_or_eda",
-        "usable_for_rul": False,
-        "exclude_reason": "mixed_temperature_and_current_protocol",
-    },
-    {
-        "battery_id": "B0040",
-        "protocol_group": "mixed_24C_44C_1A_2A_4A",
-        "discharge_method": "mixed_constant_current",
-        "documented_temperature": np.nan,
-        "discharge_current_type": "mixed_1A_2A_4A",
-        "nominal_discharge_current": np.nan,
-        "cutoff_voltage": 2.7,
-        "eol_threshold": 1.6,
-        "analysis_role": "advanced_modeling_or_eda",
-        "usable_for_rul": False,
-        "exclude_reason": "mixed_temperature_and_current_protocol",
-    },
-
-    # Low temperature / mixed load group, EOL 1.4Ah
-    {
-        "battery_id": "B0041",
-        "protocol_group": "low_temp_mixed_1A_4A",
-        "discharge_method": "multiple_fixed_load",
-        "documented_temperature": 4,
-        "discharge_current_type": "mixed_1A_4A",
-        "nominal_discharge_current": np.nan,
-        "cutoff_voltage": 2.0,
-        "eol_threshold": 1.4,
-        "analysis_role": "eda_only",
-        "usable_for_rul": False,
-        "exclude_reason": "capacity_below_eol_from_beginning",
-    },
-    {
-        "battery_id": "B0042",
-        "protocol_group": "low_temp_mixed_1A_4A",
-        "discharge_method": "multiple_fixed_load",
-        "documented_temperature": 4,
-        "discharge_current_type": "mixed_1A_4A",
-        "nominal_discharge_current": np.nan,
-        "cutoff_voltage": 2.2,
-        "eol_threshold": 1.4,
-        "analysis_role": "advanced_modeling_or_eda",
-        "usable_for_rul": False,
-        "exclude_reason": "mixed_temperature_and_current_protocol",
-    },
-    {
-        "battery_id": "B0043",
-        "protocol_group": "low_temp_mixed_1A_4A",
-        "discharge_method": "multiple_fixed_load",
-        "documented_temperature": 4,
-        "discharge_current_type": "mixed_1A_4A",
-        "nominal_discharge_current": np.nan,
-        "cutoff_voltage": 2.5,
-        "eol_threshold": 1.4,
-        "analysis_role": "advanced_modeling_or_eda",
-        "usable_for_rul": False,
-        "exclude_reason": "mixed_temperature_and_current_protocol",
-    },
-    {
-        "battery_id": "B0044",
-        "protocol_group": "low_temp_mixed_1A_4A",
-        "discharge_method": "multiple_fixed_load",
-        "documented_temperature": 4,
-        "discharge_current_type": "mixed_1A_4A",
-        "nominal_discharge_current": np.nan,
-        "cutoff_voltage": 2.7,
-        "eol_threshold": 1.4,
-        "analysis_role": "advanced_modeling_or_eda",
-        "usable_for_rul": False,
-        "exclude_reason": "mixed_temperature_and_current_protocol",
-    },
-
-    # Low temperature / fixed 1A group, EOL 1.4Ah
-    {
-        "battery_id": "B0045",
-        "protocol_group": "low_temp_1A_constant_current",
-        "discharge_method": "constant_current",
-        "documented_temperature": 4,
-        "discharge_current_type": "fixed_1A",
-        "nominal_discharge_current": 1.0,
-        "cutoff_voltage": 2.0,
-        "eol_threshold": 1.4,
-        "analysis_role": "eda_only",
-        "usable_for_rul": False,
-        "exclude_reason": "capacity_below_eol_from_beginning",
-    },
-    {
-        "battery_id": "B0046",
-        "protocol_group": "low_temp_1A_constant_current",
-        "discharge_method": "constant_current",
-        "documented_temperature": 4,
-        "discharge_current_type": "fixed_1A",
-        "nominal_discharge_current": 1.0,
-        "cutoff_voltage": 2.2,
-        "eol_threshold": 1.4,
-        "analysis_role": "rul_training_candidate",
-        "usable_for_rul": True,
-        "exclude_reason": "",
-    },
-    {
-        "battery_id": "B0047",
-        "protocol_group": "low_temp_1A_constant_current",
-        "discharge_method": "constant_current",
-        "documented_temperature": 4,
-        "discharge_current_type": "fixed_1A",
-        "nominal_discharge_current": 1.0,
-        "cutoff_voltage": 2.5,
-        "eol_threshold": 1.4,
-        "analysis_role": "rul_training_candidate",
-        "usable_for_rul": True,
-        "exclude_reason": "",
-    },
-    {
-        "battery_id": "B0048",
-        "protocol_group": "low_temp_1A_constant_current",
-        "discharge_method": "constant_current",
-        "documented_temperature": 4,
-        "discharge_current_type": "fixed_1A",
-        "nominal_discharge_current": 1.0,
-        "cutoff_voltage": 2.7,
-        "eol_threshold": 1.4,
-        "analysis_role": "rul_training_candidate",
-        "usable_for_rul": True,
-        "exclude_reason": "",
-    },
-
-    # Software crash group
-    {
-        "battery_id": "B0049",
-        "protocol_group": "software_crash",
-        "discharge_method": "unknown",
-        "documented_temperature": np.nan,
-        "discharge_current_type": "unknown",
-        "nominal_discharge_current": np.nan,
-        "cutoff_voltage": np.nan,
-        "eol_threshold": np.nan,
-        "analysis_role": "excluded",
-        "usable_for_rul": False,
-        "exclude_reason": "software_crash",
-    },
-    {
-        "battery_id": "B0050",
-        "protocol_group": "software_crash",
-        "discharge_method": "unknown",
-        "documented_temperature": np.nan,
-        "discharge_current_type": "unknown",
-        "nominal_discharge_current": np.nan,
-        "cutoff_voltage": np.nan,
-        "eol_threshold": np.nan,
-        "analysis_role": "excluded",
-        "usable_for_rul": False,
-        "exclude_reason": "software_crash",
-    },
-    {
-        "battery_id": "B0051",
-        "protocol_group": "software_crash",
-        "discharge_method": "unknown",
-        "documented_temperature": np.nan,
-        "discharge_current_type": "unknown",
-        "nominal_discharge_current": np.nan,
-        "cutoff_voltage": np.nan,
-        "eol_threshold": np.nan,
-        "analysis_role": "excluded",
-        "usable_for_rul": False,
-        "exclude_reason": "software_crash",
-    },
-    {
-        "battery_id": "B0052",
-        "protocol_group": "software_crash",
-        "discharge_method": "unknown",
-        "documented_temperature": np.nan,
-        "discharge_current_type": "unknown",
-        "nominal_discharge_current": np.nan,
-        "cutoff_voltage": np.nan,
-        "eol_threshold": np.nan,
-        "analysis_role": "excluded",
-        "usable_for_rul": False,
-        "exclude_reason": "software_crash",
-    },
-
-    # Low temperature / fixed 2A group, all below EOL in observed data
-    {
-        "battery_id": "B0053",
-        "protocol_group": "low_temp_2A_constant_current",
-        "discharge_method": "constant_current",
-        "documented_temperature": 4,
-        "discharge_current_type": "fixed_2A",
-        "nominal_discharge_current": 2.0,
-        "cutoff_voltage": 2.0,
-        "eol_threshold": 1.4,
-        "analysis_role": "eda_only",
-        "usable_for_rul": False,
-        "exclude_reason": "capacity_below_eol_from_beginning",
-    },
-    {
-        "battery_id": "B0054",
-        "protocol_group": "low_temp_2A_constant_current",
-        "discharge_method": "constant_current",
-        "documented_temperature": 4,
-        "discharge_current_type": "fixed_2A",
-        "nominal_discharge_current": 2.0,
-        "cutoff_voltage": 2.2,
-        "eol_threshold": 1.4,
-        "analysis_role": "eda_only",
-        "usable_for_rul": False,
-        "exclude_reason": "capacity_below_eol_from_beginning",
-    },
-    {
-        "battery_id": "B0055",
-        "protocol_group": "low_temp_2A_constant_current",
-        "discharge_method": "constant_current",
-        "documented_temperature": 4,
-        "discharge_current_type": "fixed_2A",
-        "nominal_discharge_current": 2.0,
-        "cutoff_voltage": 2.5,
-        "eol_threshold": 1.4,
-        "analysis_role": "eda_only",
-        "usable_for_rul": False,
-        "exclude_reason": "capacity_below_eol_from_beginning",
-    },
-    {
-        "battery_id": "B0056",
-        "protocol_group": "low_temp_2A_constant_current",
-        "discharge_method": "constant_current",
-        "documented_temperature": 4,
-        "discharge_current_type": "fixed_2A",
-        "nominal_discharge_current": 2.0,
-        "cutoff_voltage": 2.7,
-        "eol_threshold": 1.4,
-        "analysis_role": "eda_only",
-        "usable_for_rul": False,
-        "exclude_reason": "capacity_below_eol_from_beginning",
-    },
-]
+METADATA_PATH = Path("metadata.csv")
+OUTPUT_PATH = Path("battery_protocol_map.csv")
 
 
-# =========================
-# 2. Build Protocol Map
-# =========================
+# ============================================================
+# 1. Helpers
+# ============================================================
 
-def build_protocol_map():
-    protocol_df = pd.DataFrame(BATTERY_PROTOCOL_ROWS)
+def normalize_battery_id(value):
+    """
+    Convert values such as 5, '5', 'B5', 'B0005' to 'B0005'.
+    """
+    if pd.isna(value):
+        return np.nan
 
-    protocol_df["usable_for_rul"] = protocol_df["usable_for_rul"].astype(bool)
+    text = str(value).strip()
 
-    protocol_df = protocol_df.sort_values("battery_id").reset_index(drop=True)
+    if text.startswith("B"):
+        number = "".join(ch for ch in text if ch.isdigit())
+        return f"B{int(number):04d}"
 
-    return protocol_df
+    if text.isdigit():
+        return f"B{int(text):04d}"
 
-
-# =========================
-# 3. Optional Data Check
-# =========================
-
-def load_base_dataset():
-    try:
-        return pd.read_csv(BASE_DATA_PATH)
-    except FileNotFoundError:
-        print(f"\nBase dataset not found: {BASE_DATA_PATH}")
-        print("Protocol map will still be created.")
-        return None
+    return text
 
 
-def add_observed_capacity_check(protocol_df, base_df):
-    if base_df is None:
-        return protocol_df
+def find_column(df, candidates):
+    """
+    Find a column by candidate names.
+    """
+    lower_map = {
+        col.lower(): col
+        for col in df.columns
+    }
 
-    required_cols = ["battery_id", "Capacity", "ambient_temperature"]
-    missing_cols = [col for col in required_cols if col not in base_df.columns]
+    for candidate in candidates:
+        if candidate.lower() in lower_map:
+            return lower_map[candidate.lower()]
 
-    if missing_cols:
-        print(f"\nBase dataset missing columns: {missing_cols}")
-        return protocol_df
+    return None
 
-    checked_df = protocol_df.copy()
 
-    base_df = base_df.copy()
-    base_df["Capacity"] = pd.to_numeric(base_df["Capacity"], errors="coerce")
-    base_df["ambient_temperature"] = pd.to_numeric(
-        base_df["ambient_temperature"],
-        errors="coerce",
+def load_discharge_summary(metadata_path):
+    """
+    Read metadata.csv and summarize observed discharge information.
+
+    This summary is not used to decide the protocol itself.
+    It is used to check what is actually observed in the raw metadata.
+    """
+    if not metadata_path.exists():
+        print(f"metadata.csv not found: {metadata_path}")
+        return pd.DataFrame()
+
+    metadata = pd.read_csv(metadata_path)
+
+    battery_col = find_column(
+        metadata,
+        ["battery_id", "Battery_ID", "battery", "battery_name"]
+    )
+    type_col = find_column(
+        metadata,
+        ["type", "operation", "cycle_type"]
+    )
+    temp_col = find_column(
+        metadata,
+        ["ambient_temperature", "temperature", "ambient_temp"]
+    )
+    capacity_col = find_column(
+        metadata,
+        ["Capacity", "capacity"]
     )
 
-    cap_summary = (
-        base_df.groupby("battery_id")["Capacity"]
-        .agg(
-            observed_n="count",
-            observed_capacity_min="min",
-            observed_capacity_max="max",
-            observed_capacity_first="first",
+    if battery_col is None:
+        raise ValueError("metadata.csv에서 battery_id 컬럼을 찾지 못했습니다.")
+
+    metadata["battery_id"] = metadata[battery_col].apply(
+        normalize_battery_id
+    )
+
+    if type_col is not None:
+        discharge = metadata[
+            metadata[type_col].astype(str).str.lower().eq("discharge")
+        ].copy()
+    else:
+        discharge = metadata.copy()
+
+    if len(discharge) == 0:
+        print("discharge row가 없습니다.")
+        return pd.DataFrame()
+
+    summary = (
+        discharge
+        .groupby("battery_id")
+        .size()
+        .reset_index(name="observed_discharge_cycle_count")
+    )
+
+    if capacity_col is not None:
+        discharge["Capacity_numeric"] = pd.to_numeric(
+            discharge[capacity_col],
+            errors="coerce"
         )
-        .reset_index()
+
+        cap_summary = (
+            discharge
+            .groupby("battery_id")["Capacity_numeric"]
+            .agg(
+                observed_capacity_first="first",
+                observed_capacity_min="min",
+                observed_capacity_max="max"
+            )
+            .reset_index()
+        )
+
+        summary = summary.merge(
+            cap_summary,
+            on="battery_id",
+            how="left"
+        )
+
+    if temp_col is not None:
+        discharge["temperature_numeric"] = pd.to_numeric(
+            discharge[temp_col],
+            errors="coerce"
+        )
+
+        temp_summary = (
+            discharge
+            .groupby("battery_id")["temperature_numeric"]
+            .agg(
+                observed_temperature_min="min",
+                observed_temperature_max="max"
+            )
+            .reset_index()
+        )
+
+        summary = summary.merge(
+            temp_summary,
+            on="battery_id",
+            how="left"
+        )
+
+    return summary
+
+
+def make_protocol_rows():
+    """
+    Manual protocol map based on NASA battery dataset descriptions
+    and project-level EDA decisions.
+
+    Important:
+    - use_for_next_capacity and use_for_rul are intentionally separated.
+    - A battery can be unusable for RUL but usable for next-cycle capacity prediction.
+    """
+    rows = []
+
+    def add(
+        battery_id,
+        temperature_group,
+        documented_temperature_c,
+        discharge_current_pattern,
+        nominal_discharge_current_a,
+        cutoff_voltage_v,
+        eol_threshold,
+        use_for_next_capacity,
+        use_for_rul,
+        analysis_role,
+        note
+    ):
+        rows.append(
+            {
+                "battery_id": battery_id,
+                "temperature_group": temperature_group,
+                "documented_temperature_c": documented_temperature_c,
+                "discharge_current_pattern": discharge_current_pattern,
+                "nominal_discharge_current_a": nominal_discharge_current_a,
+                "cutoff_voltage_v": cutoff_voltage_v,
+                "eol_threshold": eol_threshold,
+                "use_for_next_capacity": use_for_next_capacity,
+                "use_for_rul": use_for_rul,
+                "analysis_role": analysis_role,
+                "note": note,
+            }
+        )
+
+    # --------------------------------------------------------
+    # B0005-B0018
+    # Room temperature, 2A constant-current discharge.
+    # EOL: 1.4Ah, according to 30% fade from rated 2Ah.
+    # --------------------------------------------------------
+
+    add(
+        "B0005", "room_temperature", 24.0,
+        "constant_current", 2.0, 2.7, 1.4,
+        True, True, "clean_next_capacity_and_rul",
+        "24C / 2A / cutoff 2.7V / relatively clean RUL candidate"
     )
 
-    temp_summary = (
-        base_df.groupby("battery_id")["ambient_temperature"]
-        .apply(lambda x: sorted(x.dropna().unique().tolist()))
-        .rename("observed_temperature_values")
-        .reset_index()
+    add(
+        "B0006", "room_temperature", 24.0,
+        "constant_current", 2.0, 2.5, 1.4,
+        True, True, "clean_next_capacity_and_rul",
+        "24C / 2A / cutoff 2.5V / relatively clean RUL candidate"
     )
 
-    checked_df = checked_df.merge(
-        cap_summary,
+    add(
+        "B0007", "room_temperature", 24.0,
+        "constant_current", 2.0, 2.2, 1.4,
+        True, False, "sensitivity_analysis",
+        "24C / 2A / cutoff 2.2V / can be used for next-capacity, but RUL label sensitivity is high"
+    )
+
+    add(
+        "B0018", "room_temperature", 24.0,
+        "constant_current", 2.0, 2.5, 1.4,
+        True, True, "clean_next_capacity_and_rul",
+        "24C / 2A / cutoff 2.5V / relatively clean RUL candidate"
+    )
+
+    # --------------------------------------------------------
+    # B0025-B0028
+    # Pulse discharge group.
+    # Short cycle count. EOL not clearly defined for RUL.
+    # Useful for protocol-aware next-capacity analysis.
+    # --------------------------------------------------------
+
+    for battery_id, cutoff in [
+        ("B0025", 2.0),
+        ("B0026", 2.2),
+        ("B0027", 2.5),
+        ("B0028", 2.7),
+    ]:
+        add(
+            battery_id, "room_temperature", 24.0,
+            "square_wave_pulse_4A_50pct_duty", 4.0, cutoff, np.nan,
+            True, False, "protocol_eda_next_capacity",
+            "0.05Hz square-wave pulse discharge, 4A amplitude, 50% duty; short-cycle group; EOL not reliable for RUL"
+        )
+
+    # --------------------------------------------------------
+    # B0029-B0032
+    # Elevated temperature, 4A constant-current discharge.
+    # EOL not clearly defined in project decision.
+    # --------------------------------------------------------
+
+    for battery_id, cutoff in [
+        ("B0029", 2.0),
+        ("B0030", 2.2),
+        ("B0031", 2.5),
+        ("B0032", 2.7),
+    ]:
+        add(
+            battery_id, "high_temperature", 43.0,
+            "constant_current", 4.0, cutoff, np.nan,
+            True, False, "protocol_eda_next_capacity",
+            "43C / 4A group; useful for current-temperature protocol analysis, not clean RUL label"
+        )
+
+    # --------------------------------------------------------
+    # B0033-B0036
+    # Room temperature.
+    # B0033/B0034: 4A, EOL 1.6Ah, label-sensitive.
+    # B0036: 2A, cutoff 2.7V, EOL 1.6Ah, different trajectory.
+    # --------------------------------------------------------
+
+    add(
+        "B0033", "room_temperature", 24.0,
+        "constant_current", 4.0, 2.0, 1.6,
+        True, False, "label_sensitivity_next_capacity",
+        "24C / 4A / cutoff 2.0V / EOL label sensitive; next-capacity analysis only"
+    )
+
+    add(
+        "B0034", "room_temperature", 24.0,
+        "constant_current", 4.0, 2.2, 1.6,
+        True, False, "label_sensitivity_next_capacity",
+        "24C / 4A / cutoff 2.2V / EOL label sensitive; next-capacity analysis only"
+    )
+
+    add(
+        "B0036", "room_temperature", 24.0,
+        "constant_current", 2.0, 2.7, 1.6,
+        True, False, "ood_or_external_validation",
+        "24C / 2A / cutoff 2.7V / different EOL threshold and degradation behavior"
+    )
+
+    # --------------------------------------------------------
+    # B0038-B0040
+    # Mixed temperature and mixed current.
+    # Useful for protocol-aware modeling, risky for clean RUL.
+    # --------------------------------------------------------
+
+    for battery_id, cutoff in [
+        ("B0038", 2.2),
+        ("B0039", 2.5),
+        ("B0040", 2.7),
+    ]:
+        add(
+            battery_id, "mixed_temperature", "24_and_44",
+            "mixed_current_1A_2A_4A", np.nan, cutoff, 1.6,
+            True, False, "mixed_protocol_next_capacity",
+            "24C/44C and 1A/2A/4A mixed protocol; useful for protocol-aware capacity prediction, not clean RUL"
+        )
+
+    # --------------------------------------------------------
+    # B0041-B0044
+    # Described as low temperature, but actual metadata may include 4C and 22C.
+    # Multiple fixed load current levels.
+    # --------------------------------------------------------
+
+    for battery_id, cutoff in [
+        ("B0041", 2.0),
+        ("B0042", 2.2),
+        ("B0043", 2.5),
+        ("B0044", 2.7),
+    ]:
+        add(
+            battery_id, "low_or_mixed_temperature", "4_or_22",
+            "multiple_fixed_current_1A_4A", np.nan, cutoff, 1.4,
+            True, False, "temperature_mismatch_analysis",
+            "Description says 4C, but metadata may contain mixed 4C/22C; use for next-capacity/protocol analysis only"
+        )
+
+    # --------------------------------------------------------
+    # B0045-B0048
+    # Low temperature, 1A discharge group.
+    # Some batteries have low capacity behavior.
+    # --------------------------------------------------------
+
+    for battery_id, cutoff in [
+        ("B0045", 2.0),
+        ("B0046", 2.2),
+        ("B0047", 2.5),
+        ("B0048", 2.7),
+    ]:
+        add(
+            battery_id, "low_temperature", 4.0,
+            "constant_current", 1.0, cutoff, 1.4,
+            True, False, "low_temperature_next_capacity",
+            "4C / 1A group; some cells show below-EOL or abnormal capacity behavior; not clean RUL"
+        )
+
+    # --------------------------------------------------------
+    # B0049-B0052
+    # Software crash group.
+    # Excluded from both RUL and next-capacity modeling.
+    # --------------------------------------------------------
+
+    for battery_id, cutoff in [
+        ("B0049", 2.0),
+        ("B0050", 2.2),
+        ("B0051", 2.5),
+        ("B0052", 2.7),
+    ]:
+        add(
+            battery_id, "low_temperature", 4.0,
+            "constant_current", 1.0, cutoff, 1.4,
+            False, False, "exclude",
+            "Excluded due to software crash / unreliable experiment record"
+        )
+
+    # --------------------------------------------------------
+    # B0053-B0056
+    # Low temperature, 2A discharge group.
+    # Initial capacity may already be below EOL.
+    # --------------------------------------------------------
+
+    for battery_id, cutoff in [
+        ("B0053", 2.0),
+        ("B0054", 2.2),
+        ("B0055", 2.5),
+        ("B0056", 2.7),
+    ]:
+        add(
+            battery_id, "low_temperature", 4.0,
+            "constant_current", 2.0, cutoff, 1.4,
+            True, False, "below_eol_next_capacity_analysis",
+            "4C / 2A group; initial observed capacity may already be below EOL; next-capacity analysis only"
+        )
+
+    return pd.DataFrame(rows)
+
+
+# ============================================================
+# 2. Add observed metadata summary
+# ============================================================
+
+def attach_observed_summary(protocol_df, observed_summary):
+    if observed_summary.empty:
+        protocol_df["observed_discharge_cycle_count"] = np.nan
+        protocol_df["observed_capacity_first"] = np.nan
+        protocol_df["observed_capacity_min"] = np.nan
+        protocol_df["observed_capacity_max"] = np.nan
+        protocol_df["observed_temperature_min"] = np.nan
+        protocol_df["observed_temperature_max"] = np.nan
+        return protocol_df
+
+    merged = protocol_df.merge(
+        observed_summary,
         on="battery_id",
-        how="left",
+        how="left"
     )
 
-    checked_df = checked_df.merge(
-        temp_summary,
-        on="battery_id",
-        how="left",
-    )
-
-    checked_df["observed_all_capacity_below_eol"] = (
-        checked_df["eol_threshold"].notna()
-        & checked_df["observed_capacity_max"].notna()
-        & (checked_df["observed_capacity_max"] < checked_df["eol_threshold"])
-    )
-
-    checked_df["observed_initial_capacity_below_eol"] = (
-        checked_df["eol_threshold"].notna()
-        & checked_df["observed_capacity_first"].notna()
-        & (checked_df["observed_capacity_first"] < checked_df["eol_threshold"])
-    )
-
-    return checked_df
+    return merged
 
 
-# =========================
-# 4. Summary
-# =========================
+def add_quality_flags(df):
+    df["observed_all_capacity_below_eol"] = False
+    df["observed_initial_capacity_below_eol"] = False
+    df["observed_eol_reached"] = False
 
-def print_summary(protocol_df):
+    has_eol = df["eol_threshold"].notna()
+
+    if "observed_capacity_max" in df.columns:
+        df.loc[
+            has_eol,
+            "observed_all_capacity_below_eol"
+        ] = (
+            df.loc[has_eol, "observed_capacity_max"]
+            < df.loc[has_eol, "eol_threshold"]
+        )
+
+    if "observed_capacity_first" in df.columns:
+        df.loc[
+            has_eol,
+            "observed_initial_capacity_below_eol"
+        ] = (
+            df.loc[has_eol, "observed_capacity_first"]
+            < df.loc[has_eol, "eol_threshold"]
+        )
+
+    if "observed_capacity_min" in df.columns:
+        df.loc[
+            has_eol,
+            "observed_eol_reached"
+        ] = (
+            df.loc[has_eol, "observed_capacity_min"]
+            <= df.loc[has_eol, "eol_threshold"]
+        )
+
+    return df
+
+
+# ============================================================
+# 3. Summary
+# ============================================================
+
+def print_summary(df):
     print("\nProtocol map shape:")
-    print(protocol_df.shape)
+    print(df.shape)
 
-    print("\nAnalysis role counts:")
-    print(protocol_df["analysis_role"].value_counts(dropna=False))
+    print("\nuse_for_next_capacity:")
+    print(
+        df["use_for_next_capacity"]
+        .value_counts(dropna=False)
+    )
 
-    print("\nUsable for RUL counts:")
-    print(protocol_df["usable_for_rul"].value_counts(dropna=False))
+    print("\nuse_for_rul:")
+    print(
+        df["use_for_rul"]
+        .value_counts(dropna=False)
+    )
 
-    print("\nExclude reason counts:")
-    print(protocol_df["exclude_reason"].replace("", "usable").value_counts())
+    print("\nanalysis_role:")
+    print(
+        df["analysis_role"]
+        .value_counts(dropna=False)
+    )
 
-    print("\nRUL training candidate batteries:")
-    print(protocol_df.loc[protocol_df["usable_for_rul"], "battery_id"].tolist())
+    print("\nBattery list by role:")
+    for role, group in df.groupby("analysis_role"):
+        batteries = group["battery_id"].tolist()
+        print(f"{role}: {batteries}")
 
-    print("\nEDA only / excluded batteries:")
-    print(protocol_df.loc[~protocol_df["usable_for_rul"], "battery_id"].tolist())
-
-    if "observed_all_capacity_below_eol" in protocol_df.columns:
-        print("\nObserved all capacity below EOL:")
+    if "observed_discharge_cycle_count" in df.columns:
+        print("\nObserved discharge cycle count:")
         print(
-            protocol_df.loc[
-                protocol_df["observed_all_capacity_below_eol"].fillna(False),
+            df[
                 [
                     "battery_id",
-                    "eol_threshold",
+                    "observed_discharge_cycle_count",
+                    "observed_capacity_first",
+                    "observed_capacity_min",
                     "observed_capacity_max",
-                    "exclude_reason",
-                ],
+                    "observed_eol_reached",
+                ]
             ].to_string(index=False)
         )
 
 
-# =========================
-# 5. Main
-# =========================
+# ============================================================
+# 4. Main
+# ============================================================
 
 def main():
-    protocol_df = build_protocol_map()
-    base_df = load_base_dataset()
-    protocol_df = add_observed_capacity_check(protocol_df, base_df)
+    protocol_df = make_protocol_rows()
+
+    observed_summary = load_discharge_summary(
+        METADATA_PATH
+    )
+
+    protocol_df = attach_observed_summary(
+        protocol_df,
+        observed_summary
+    )
+
+    protocol_df = add_quality_flags(
+        protocol_df
+    )
+
+    protocol_df = protocol_df.sort_values(
+        "battery_id"
+    ).reset_index(drop=True)
+
+    protocol_df.to_csv(
+        OUTPUT_PATH,
+        index=False,
+        encoding="utf-8-sig"
+    )
+
+    print("\nBattery protocol map saved:")
+    print(OUTPUT_PATH)
 
     print_summary(protocol_df)
-
-    protocol_df.to_csv(OUTPUT_PATH, index=False)
-
-    print("\nProtocol map saved:")
-    print(OUTPUT_PATH)
 
 
 if __name__ == "__main__":
