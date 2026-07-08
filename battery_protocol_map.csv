@@ -1,0 +1,35 @@
+battery_id,protocol_group,discharge_method,documented_temperature,discharge_current_type,nominal_discharge_current,cutoff_voltage,eol_threshold,analysis_role,usable_for_rul,exclude_reason,observed_n,observed_capacity_min,observed_capacity_max,observed_capacity_first,observed_temperature_values,observed_all_capacity_below_eol,observed_initial_capacity_below_eol
+B0005,24C_2A_constant_current,constant_current,24.0,fixed_2A,2.0,2.7,1.4,rul_training_candidate,True,,168.0,1.2874525221379407,1.8564874208181568,1.8564874208181568,[24],False,False
+B0006,24C_2A_constant_current,constant_current,24.0,fixed_2A,2.0,2.5,1.4,rul_training_candidate,True,,168.0,1.15381833159625,2.035337591005598,2.035337591005598,[24],False,False
+B0007,24C_2A_constant_current,constant_current,24.0,fixed_2A,2.0,2.2,1.4,rul_training_candidate,True,,168.0,1.4004552399066514,1.89105229539079,1.89105229539079,[24],False,False
+B0018,24C_2A_constant_current,constant_current,24.0,fixed_2A,2.0,2.5,1.4,rul_training_candidate,True,,132.0,1.341051440640485,1.8550045207910817,1.8550045207910817,[24],False,False
+B0025,square_wave_4A_0p05Hz_50pct_duty,square_wave,,pulse_4A_amplitude,4.0,2.0,,eda_only,False,eol_undefined,28.0,1.7677890780323615,1.8489837601535537,1.847011162956716,[24],False,False
+B0026,square_wave_4A_0p05Hz_50pct_duty,square_wave,,pulse_4A_amplitude,4.0,2.2,,eda_only,False,eol_undefined,28.0,1.3863373424430123,1.8165277958816064,1.8132504303869896,[24],False,False
+B0027,square_wave_4A_0p05Hz_50pct_duty,square_wave,,pulse_4A_amplitude,4.0,2.5,,eda_only,False,eol_undefined,28.0,1.7700926253324452,1.8233077742149364,1.8233077742149364,[24],False,False
+B0028,square_wave_4A_0p05Hz_50pct_duty,square_wave,,pulse_4A_amplitude,4.0,2.7,,eda_only,False,eol_undefined,28.0,1.7172335652295243,1.804783321452588,1.8046847720100736,[24],False,False
+B0029,43C_4A_constant_current,constant_current,43.0,fixed_4A,4.0,2.0,,eda_only,False,eol_undefined,40.0,1.612079811711934,1.844701206961174,1.697507332205763,[43],False,False
+B0030,43C_4A_constant_current,constant_current,43.0,fixed_4A,4.0,2.2,,eda_only,False,eol_undefined,40.0,1.562780404428482,1.7815548749509116,1.6560706096175404,[43],False,False
+B0031,43C_4A_constant_current,constant_current,43.0,fixed_4A,4.0,2.5,,eda_only,False,eol_undefined,40.0,1.6666751942525773,1.8328583629543167,1.6666751942525773,[43],False,False
+B0032,43C_4A_constant_current,constant_current,43.0,fixed_4A,4.0,2.7,,eda_only,False,eol_undefined,40.0,1.6358000873538243,1.8940319526948568,1.704864107351214,[43],False,False
+B0033,24C_4A_constant_current,constant_current,24.0,fixed_4A,4.0,2.0,1.6,eda_only,False,unstable_capacity_under_4A_protocol,197.0,0.0684257224060181,1.8851401699720665,0.0684257224060181,[24],False,True
+B0034,24C_4A_constant_current,constant_current,24.0,fixed_4A,4.0,2.2,1.6,eda_only,False,unstable_capacity_under_4A_protocol,197.0,0.7459302957645664,1.8203060058691087,0.7459302957645664,[24],False,True
+B0036,24C_2A_constant_current,constant_current,24.0,fixed_2A,2.0,2.7,1.6,rul_training_candidate,True,,197.0,1.001982588175331,2.444062432078656,1.001982588175331,[24],False,True
+B0038,mixed_24C_44C_1A_2A_4A,mixed_constant_current,,mixed_1A_2A_4A,,2.2,1.6,advanced_modeling_or_eda,False,mixed_temperature_and_current_protocol,47.0,0.8980573709676724,1.7864411650415677,0.8980573709676724,"[24, 44]",False,True
+B0039,mixed_24C_44C_1A_2A_4A,mixed_constant_current,,mixed_1A_2A_4A,,2.5,1.6,advanced_modeling_or_eda,False,mixed_temperature_and_current_protocol,47.0,0.1190383185934176,1.7715725869786123,0.1190383185934176,"[24, 44]",False,True
+B0040,mixed_24C_44C_1A_2A_4A,mixed_constant_current,,mixed_1A_2A_4A,,2.7,1.6,advanced_modeling_or_eda,False,mixed_temperature_and_current_protocol,47.0,0.425812451177779,1.7341296392350067,0.6734628137095633,"[24, 44]",False,True
+B0041,low_temp_mixed_1A_4A,multiple_fixed_load,4.0,mixed_1A_4A,,2.0,1.4,eda_only,False,capacity_below_eol_from_beginning,67.0,0.0440922918408019,1.2156494086360898,0.055620243768194,[4],True,True
+B0042,low_temp_mixed_1A_4A,multiple_fixed_load,4.0,mixed_1A_4A,,2.2,1.4,advanced_modeling_or_eda,False,mixed_temperature_and_current_protocol,112.0,0.0,1.7314706281853145,1.7287126633755356,"[4, 22]",False,False
+B0043,low_temp_mixed_1A_4A,multiple_fixed_load,4.0,mixed_1A_4A,,2.5,1.4,advanced_modeling_or_eda,False,mixed_temperature_and_current_protocol,112.0,0.0,1.713782642126885,1.713782642126885,"[4, 22]",False,False
+B0044,low_temp_mixed_1A_4A,multiple_fixed_load,4.0,mixed_1A_4A,,2.7,1.4,advanced_modeling_or_eda,False,mixed_temperature_and_current_protocol,112.0,0.0,1.686525555152074,1.686525555152074,"[4, 22]",False,False
+B0045,low_temp_1A_constant_current,constant_current,4.0,fixed_1A,1.0,2.0,1.4,eda_only,False,capacity_below_eol_from_beginning,72.0,0.0,1.0819793880779518,1.0819793880779518,[4],True,True
+B0046,low_temp_1A_constant_current,constant_current,4.0,fixed_1A,1.0,2.2,1.4,rul_training_candidate,True,,72.0,0.0,1.7282392323598248,1.7282392323598248,[4],False,False
+B0047,low_temp_1A_constant_current,constant_current,4.0,fixed_1A,1.0,2.5,1.4,rul_training_candidate,True,,72.0,0.0,1.6743047446975208,1.6743047446975208,[4],False,False
+B0048,low_temp_1A_constant_current,constant_current,4.0,fixed_1A,1.0,2.7,1.4,rul_training_candidate,True,,72.0,0.0,1.6579955793677608,1.6579955793677608,[4],False,False
+B0049,software_crash,unknown,,unknown,,,,excluded,False,software_crash,,,,,,False,False
+B0050,software_crash,unknown,,unknown,,,,excluded,False,software_crash,,,,,,False,False
+B0051,software_crash,unknown,,unknown,,,,excluded,False,software_crash,,,,,,False,False
+B0052,software_crash,unknown,,unknown,,,,excluded,False,software_crash,,,,,,False,False
+B0053,low_temp_2A_constant_current,constant_current,4.0,fixed_2A,2.0,2.0,1.4,eda_only,False,capacity_below_eol_from_beginning,56.0,0.0,1.1540727934432229,1.06914178861943,[4],True,True
+B0054,low_temp_2A_constant_current,constant_current,4.0,fixed_2A,2.0,2.2,1.4,eda_only,False,capacity_below_eol_from_beginning,103.0,0.0,1.1665440238116096,0.7399351039859233,[4],True,True
+B0055,low_temp_2A_constant_current,constant_current,4.0,fixed_2A,2.0,2.5,1.4,eda_only,False,capacity_below_eol_from_beginning,102.0,0.7989997927037011,1.319892156462878,0.7989997927037011,[4],True,True
+B0056,low_temp_2A_constant_current,constant_current,4.0,fixed_2A,2.0,2.7,1.4,eda_only,False,capacity_below_eol_from_beginning,102.0,0.7852781208785192,1.3443555553017368,0.7852781208785192,[4],True,True

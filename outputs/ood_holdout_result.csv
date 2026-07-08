@@ -1,0 +1,2 @@
+experiment,train_batteries,test_batteries,n_train,n_test,MAE,RMSE,R2
+ood_holdout,"B0005,B0006,B0018",B0036,321,181,53.05689175416357,63.80259834199921,-0.4911251117913846

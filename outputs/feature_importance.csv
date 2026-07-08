@@ -1,0 +1,15 @@
+feature,importance
+Capacity,0.8722947720180835
+capacity_fade_ratio,0.04323468563418599
+SOH,0.03872444648425969
+elapsed_time_days,0.015058983785991137
+cycle_per_day,0.0100515588507575
+capacity_fade,0.0073052356163082486
+Re,0.00521983581744163
+model_discharge_current,0.003493533538195871
+cutoff_voltage,0.0027116317881875594
+Rct,0.0019053164665889279
+ambient_temperature,0.0
+eol_threshold,0.0
+protocol_group_24C_2A_constant_current,0.0
+discharge_method_constant_current,0.0
